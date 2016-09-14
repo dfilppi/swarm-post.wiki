@@ -8,10 +8,13 @@ Having container orchestration native to the Docker platform makes the creation 
 
 [[https://github.com/dfilppi/swarm-post/blob/master/swarm.png|alt=swarm arch]]
 
-
 As with the Cloudify [Kubernetes Cluster Blueprint](https://github.com/cloudify-examples/kubernetes-cluster-blueprint), the main value delivered by the orchestration of Swarm is:
 
 * creating a cluster in an infrastructure neutral way
 * auto-healing the cluster when cluster nodes fail
 * manual and/or auto-scaling the cluster when arbitrary metrics indicate the need.
+
+Given these goals, the orchestration can be fairly simple because they fall into well worn patterns that Cloudify supports directly.  This initial attempt starts a single manager and an arbitrary number of workers.  The workers depend on the manager.  The workers are outfitted with Diamond metric collectors, and scale and heal policies are defined in the blueprint.  When workers are spun up, the get the security token from the manager and join swarm.  When they are scaled down, the process is reversed.  A load generating image is provided in the form of a Dockerfile to ease validating the scaling behavior, and part of the orchestration is the generation of the image on each worker node.
+
+### Orchestration Details
   
