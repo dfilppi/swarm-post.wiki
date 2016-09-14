@@ -17,4 +17,5 @@ As with the Cloudify [Kubernetes Cluster Blueprint](https://github.com/cloudify-
 Given these goals, the orchestration can be fairly simple because they fall into well worn patterns that Cloudify supports directly.  This initial attempt starts a single manager and an arbitrary number of workers.  The workers depend on the manager.  The workers are outfitted with Diamond metric collectors, and scale and heal policies are defined in the blueprint.  When workers are spun up, the get the security token from the manager and join swarm.  When they are scaled down, the process is reversed.  A load generating image is provided in the form of a Dockerfile to ease validating the scaling behavior, and part of the orchestration is the generation of the image on each worker node.
 
 ### Orchestration Details
-  
+
+The blueprint defines two node types corresponding to the different Swarm node roles, manager and worker.  The blueprint targets Openstack, and each of the roles is contained in a corresponding `cloudify.openstack.nodes.Server` type.  The worker host nodes are outfitted with standard Cloudify metric collectors.  The worker nodes are configured to depend on the manager node.  The manager stores its cluster token in runtime properties, which is used later by workers to join the swarm.
