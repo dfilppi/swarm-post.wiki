@@ -19,3 +19,5 @@ Given these goals, the orchestration can be fairly simple because they fall into
 ### Orchestration Details
 
 The blueprint defines two node types corresponding to the different Swarm node roles, manager and worker.  The blueprint targets Openstack, and each of the roles is contained in a corresponding `cloudify.openstack.nodes.Server` type.  The worker host nodes are outfitted with standard Cloudify metric collectors.  The worker nodes are configured to depend on the manager node.  The manager stores its cluster token in runtime properties, which is used later by workers to join the swarm.
+
+[[https://github.com/dfilppi/swarm-post/blob/master/blueprint.png|alt=swarm arch]]
