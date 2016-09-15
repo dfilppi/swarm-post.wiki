@@ -146,3 +146,27 @@ From the Cloudify UI in the deployments view, get the public IP of the Swarm man
 <p align=center>
 [[https://github.com/dfilppi/swarm-post/blob/master/manager-ip.png|alt=swarm ip]]
 </p>
+
+You'll need to access to the agent key for the Swarm manager to ssh there.  ssh to the manager first from the CLI:
+
+```cfy ssh```
+
+Now ssh to the manager using the IP you got from the UI:
+
+```sudo ssh -i /root/.ssh/agent-key.pem ubuntu@<manager-ip>```
+
+Now that you're on the Swarm manager host, you can run the pre-installed service to generate load:
+
+```sudo docker service create --constraint 'node.role == worker' --restart-condition none stress /start.sh```
+
+This will run the [stress](https://people.seas.harvard.edu/~apw/stress/) tool on an arbitrary worker.  In the current blueprint configuration, only the workers can auto-scale, and only metrics from the workers are used to decide whether to scale.  This means the stress must be limited to worker nodes, which the Docker service placement constraint mechanism nicely supplies.  Return to the Cloudify deployment view and see the scale workflow start:
+
+<p align=center>
+[[https://github.com/dfilppi/swarm-post/blob/master/scale.png|alt=swarm ip]]
+</p>
+
+Keep watching for a couple of minutes and another instance will join the cluster.  Wait around for a few more minutes, and the deployment will scale down automatically to accommodate the decreased load.
+
+### Conclusion
+
+Docker Swarm has stepped up big time to become a real competitor in the container management space.  Cloudify can add value to a Swarm deployment by supplying portability, healing, and scaling capabilities beyond the container scaling and healing provided by Swarm itself.  Cloudify can also orchestrate Swarm services in concert with systems external (possibly not containerized) to the Swarm infrastructure.  The source code is available on [github](TBD).  As always, comments are most welcome.
