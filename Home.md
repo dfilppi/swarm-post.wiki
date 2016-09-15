@@ -99,4 +99,28 @@ sudo docker swarm join --advertise-addr $IP --token $TOKEN $MASTERIP
 
 ### Scaling and Healing
 
-Worker nodes are installed with standard 
+Worker hosts are installed with standard Cloudify [Diamond Plugin](http://docs.getcloudify.org/3.4.0/plugins/diamond/) facilitated metric collectors for metrics related to cpu, memory, and I/O.  Autoscaling configuration in Cloudify consists of defining a group, which associates a number of blueprint nodes with a policy.  The policy dictates under what circumstance the scaling (or other workflow) is triggered.  The actual workflow (scale/heal or other) is associated in the scaling group definition.  This means that the policy itself is just raising a flag (as it were): it doesn't command a certain workflow to execute, or even send parameters to a certain workflow.  Since each group is statically defined in the blueprint, a separate group must be defined for each potential action.  In the case of this Swarm blueprint, that means separate groups for scale up, scale down, and heal.  Looking at the scale up group, you can see the policy association, and the policy configuration, which sets the threshold for scaling, the metric to use, and other parameters.  Note that the actual policy implementation, in `policies/scale.clj`, is not baked into Cloudify itself, but is a general purpose autoscaling detection policy that you can reuse in your own blueprints.
+```yaml
+ scale_up_group:
+   members: [worker_host]
+   policies:
+     auto_scale_up:
+       type: scale_policy_type
+       properties:
+         policy_operates_on_group: true
+         scale_limit: 4
+         scale_direction: '<'
+         scale_threshold: 50
+         service_selector: .*worker_host.*cpu.total.user
+         cooldown_time: 120
+       triggers:
+         execute_scale_workflow:
+           type: cloudify.policies.triggers.execute_workflow
+           parameters:
+             workflow: scale
+             workflow_parameters:
+               delta: 1
+               scalable_entity_name: worker_host
+               scale_compute: true
+```
+Note that `scale_policy_type` is defined in the imported `imports/scale.yaml` file, which ultimately points at `policies/scale.clj`.  The `triggers` section defines the workflow that will be executed (and its parameters) when the policy "raises its flag" (actually it calls the `process-policy-triggers` function).  Nothing new or exotic here.  The scale down group is almost identical, with slightly tweaked policy and workflow parameters.  The heal group uses the built in [host failure policy](http://docs.getcloudify.org/3.4.0/manager_policies/built-in-policies/#host-failure), which then triggers the built in heal policy.
