@@ -123,4 +123,26 @@ Worker hosts are installed with standard Cloudify [Diamond Plugin](http://docs.g
                scalable_entity_name: worker_host
                scale_compute: true
 ```
-Note that `scale_policy_type` is defined in the imported `imports/scale.yaml` file, which ultimately points at `policies/scale.clj`.  The `triggers` section defines the workflow that will be executed (and its parameters) when the policy "raises its flag" (actually it calls the `process-policy-triggers` function).  Nothing new or exotic here.  The scale down group is almost identical, with slightly tweaked policy and workflow parameters.  The heal group uses the built in [host failure policy](http://docs.getcloudify.org/3.4.0/manager_policies/built-in-policies/#host-failure), which then triggers the built in heal policy.
+Note that `scale_policy_type` is defined in the imported `imports/scale.yaml` file, which ultimately points at `policies/scale.clj`.  The `triggers` section defines the workflow that will be executed (and its parameters) when the policy "raises its flag" (actually it calls the `process-policy-triggers` function).  Nothing new or exotic here.  The scale down group is almost identical, with slightly tweaked policy and workflow parameters.  The heal group uses the built in [host failure policy](http://docs.getcloudify.org/3.4.0/manager_policies/built-in-policies/#host-failure), which then triggers the built in [heal workflow](http://docs.getcloudify.org/3.4.0/workflows/built-in-workflows/#the-heal-workflow).
+
+## Test Drive
+
+### 
+
+In order to test drive the Swarm integration with auto healing and scaling, you'll need access to a Openstack cloud and [bootstrap a manager](http://docs.getcloudify.org/3.4.0/manager/bootstrapping/) there.  Recall that you'll need an Ubuntu 14+ image with Docker 1.12 installed.  Then clone the blueprint from the git [repo](TBD) and edit the `inputs/openstack.yaml` file.  Upload the blueprint to the manager and create a deployment using the inputs.  Alternatively, you can create the deployment from UI and enter the inputs manually.  Run the install workflow on the deployment.  This will create a Swarm cluster with one manager and one worker.  
+
+### Autoheal
+
+From your Openstack Horizon dashboard, terminate the worker instance.  Now return to the Cloudify Manager UI and note on the deployment view that the heal workflow has started.
+
+<p align=center>
+[[https://github.com/dfilppi/swarm-post/blob/master/heal.png|alt=swarm heal]]
+</p>
+
+### Autoscale
+
+From the Cloudify UI in the deployments view, get the public IP of the Swarm manager.
+
+<p align=center>
+[[https://github.com/dfilppi/swarm-post/blob/master/manager-ip.png|alt=swarm ip]]
+</p>
