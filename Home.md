@@ -7,7 +7,7 @@ The recent release of Docker 1.12 introduced a highly upgraded version of [Swarm
 Having container orchestration native to the Docker platform makes the creation of cluster much easier than with Kubernetes.  Swarm has a familiar master/worker architecture, with the capability of high availability for the master.  Swarm uses a [Raft](https://raft.github.io/raft.pdf) implementation for leader election and consensus storage rather than an external provider (e.g. etcd).  It also includes built-in overlay networking.  The integrated nature of Swarm makes the orchestration straightforward.
 
 <p align=center>
-[[https://github.com/dfilppi/swarm-post/blob/master/swarm.png|alt=swarm arch]]
+[[https://github.com/dfilppi/swarm-post/blob/master/docs/images/swarm.png|alt=swarm arch]]
 </p>
 
 As with the Cloudify [Kubernetes Cluster Blueprint](https://github.com/cloudify-examples/kubernetes-cluster-blueprint), the main value delivered by the orchestration of Swarm is:
@@ -23,7 +23,7 @@ Given these goals, the orchestration can be fairly simple because they fall into
 The blueprint defines two node types corresponding to the different Swarm node roles, manager and worker.  The blueprint targets Openstack, and each of the roles is contained in a corresponding `cloudify.openstack.nodes.Server` type.  The worker host nodes are outfitted with standard Cloudify metric collectors.  The worker nodes are configured to depend on the manager node.  The blueprint assumes that Docker is preinstalled on the image.  While Cloudify could easily automate the install of Docker itself, the process is too time consuming to make sense in an auto-scaling use case.
 
 <p align=center>
-[[https://github.com/dfilppi/swarm-post/blob/master/blueprint.png|alt="swarm arch"]]
+[[https://github.com/dfilppi/swarm-post/blob/master/docs/images/blueprint.png|alt="swarm arch"]]
 <br>Blueprint Representation In Cloudify UI<br>
 </p>
 
@@ -136,7 +136,7 @@ In order to test drive the Swarm integration with auto healing and scaling, you'
 From your Openstack Horizon dashboard, terminate the worker instance.  Now return to the Cloudify Manager UI and note on the deployment view that the heal workflow has started.
 
 <p align=center>
-[[https://github.com/dfilppi/swarm-post/blob/master/heal.png|alt=swarm heal]]
+[[https://github.com/dfilppi/swarm-post/blob/master/docs/images/heal.png|alt=swarm heal]]
 </p>
 
 ### Autoscale
@@ -144,7 +144,7 @@ From your Openstack Horizon dashboard, terminate the worker instance.  Now retur
 From the Cloudify UI in the deployments view, get the public IP of the Swarm manager.
 
 <p align=center>
-[[https://github.com/dfilppi/swarm-post/blob/master/manager-ip.png|alt=swarm ip]]
+[[https://github.com/dfilppi/swarm-post/blob/master/docs/images/manager-ip.png|alt=swarm ip]]
 </p>
 
 You'll need to access to the agent key for the Swarm manager to ssh there.  ssh to the manager first from the CLI:
@@ -162,7 +162,7 @@ Now that you're on the Swarm manager host, you can run the pre-installed service
 This will run the [stress](https://people.seas.harvard.edu/~apw/stress/) tool on an arbitrary worker.  In the current blueprint configuration, only the workers can auto-scale, and only metrics from the workers are used to decide whether to scale.  This means the stress must be limited to worker nodes, which the Docker service placement constraint mechanism nicely supplies.  Return to the Cloudify deployment view and see the scale workflow start:
 
 <p align=center>
-[[https://github.com/dfilppi/swarm-post/blob/master/scale.png|alt=swarm ip]]
+[[https://github.com/dfilppi/swarm-post/blob/master/docs/images/scale.png|alt=swarm ip]]
 </p>
 
 Keep watching for a couple of minutes and another instance will join the cluster.  Wait around for a few more minutes, and the deployment will scale down automatically to accommodate the decreased load.
